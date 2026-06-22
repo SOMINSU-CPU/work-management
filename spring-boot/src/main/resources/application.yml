@@ -1,0 +1,58 @@
+# ================================================================
+# PM Tool — 공통 설정 (dev/prod 는 application-{profile}.yml 로 override)
+# ================================================================
+spring:
+  application:
+    name: pm-tool
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jackson:
+    default-property-inclusion: NON_NULL
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  servlet:
+    multipart:
+      max-file-size: ${PM_MAX_UPLOAD_MB:50}MB
+      max-request-size: ${PM_MAX_UPLOAD_MB:50}MB
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none              # 스키마는 Flyway 가 관리
+    properties:
+      hibernate:
+        jdbc.time_zone: Asia/Seoul
+        format_sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PM_PORT:8765}
+  compression:
+    enabled: true
+    mime-types: application/json,application/javascript,text/css,text/html,image/svg+xml
+    min-response-size: 1024
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+    max-connections: 10000
+    accept-count: 200
+  error:
+    include-message: always
+    include-binding-errors: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# 애플리케이션 전용 설정
+pmtool:
+  upload-dir: ${PM_UPLOAD_DIR:C:/dev/pmtool/uploads}

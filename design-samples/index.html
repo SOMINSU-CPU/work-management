@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>PMTool 디자인 샘플</title>
+<style>
+  body { font-family: Inter, -apple-system, sans-serif; margin:0; background:#f5f5f4; color:#18181b; }
+  .wrap { max-width:960px; margin:40px auto; padding:0 24px; }
+  h1 { font-size:22px; letter-spacing:-.5px; margin:0 0 6px; }
+  .sub { color:#71717a; font-size:13px; margin-bottom:28px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .card {
+    background:#fff; border:1px solid #e4e4e7; border-radius:6px; overflow:hidden;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.08); }
+  .card a { display:block; text-decoration:none; color:inherit; }
+  .thumb { height:140px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:18px; letter-spacing:-.5px; }
+  .a .thumb { background:#0A0A0B; color:#A78BFA; font-family:'JetBrains Mono',monospace; }
+  .b .thumb { background:#FAF9F6; color:#1C1917; border-bottom:1px solid #EEEAE4; }
+  .c .thumb { background:#0D1117; color:#58A6FF; font-family:'JetBrains Mono',monospace; }
+  .meta { padding:14px 16px; }
+  .meta h3 { margin:0; font-size:15px; }
+  .meta p { margin:4px 0 0; font-size:12px; color:#71717a; line-height:1.45; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; background:#f4f4f5; color:#52525b; margin-top:6px; }
+  .tag.rec { background:#ede9fe; color:#6d28d9; font-weight:600; }
+</style></head>
+<body>
+<div class="wrap">
+  <h1>PMTool 디자인 샘플</h1>
+  <div class="sub">클릭하여 각 방향의 실제 렌더링 확인 (동일한 화면을 3가지 스타일로)</div>
+
+  <div class="grid">
+    <div class="card a">
+      <a href="a-sharp-mono.html" target="_blank">
+        <div class="thumb">A · Sharp Mono</div>
+        <div class="meta">
+          <h3>Sharp Mono <span class="tag rec">추천</span></h3>
+          <p>검정 + Violet 액센트. 1px 하드 보더, 라운드 3px, 모노 숫자. Linear·Vercel 톤.</p>
+        </div>
+      </a>
+    </div>
+    <div class="card b">
+      <a href="b-paper-clean.html" target="_blank">
+        <div class="thumb">B · Paper Clean</div>
+        <div class="meta">
+          <h3>Paper Clean</h3>
+          <p>아이보리 문서 톤. 활자 중심, 보더만, 장식 최소화. Notion·Basecamp 느낌.</p>
+        </div>
+      </a>
+    </div>
+    <div class="card c">
+      <a href="c-terminal-dense.html" target="_blank">
+        <div class="thumb">C · Terminal Dense</div>
+        <div class="meta">
+          <h3>Terminal Dense</h3>
+          <p>GitHub 다크 톤. 전 모노스페이스, 블록 문자 진행률(█░), 행 20px 극밀집.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+</body></html>

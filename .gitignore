@@ -1,0 +1,58 @@
+# Build outputs
+spring-boot/build/
+spring-boot/.gradle/
+frontend/dist/
+**/node_modules/
+*.tsbuildinfo
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Static build output (generated from frontend)
+spring-boot/src/main/resources/static/assets/
+spring-boot/src/main/resources/static/index.html
+
+# Uploads & logs
+uploads/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Deploy
+deploy_dump.sql
+
+# Env
+.env
+
+# Claude Code local settings (per-user)
+.claude/settings.local.json
+
+# Backup JARs (accidentally kept)
+*.jar.bak-*
+
+# MS Office 임시 lock 파일 (~$로 시작)
+~$*
+
+# --- Excluded from public repo (kept local only) ---
+# Operational scripts containing server/DB credentials
+deploy_update.py
+deploy_remote.py
+backup_now.py
+rollback_db.py
+hotfix_tasktags.py
+scripts/fix_root_sortorder.py
+# DB data dumps / test fixtures (no production data in repo)
+migrations/local-backups/
+migrations/perf_test_data*.sql
+migrations/perf_test_assignments.sql
+spring-boot/src/main/resources/db/seed_test_data.sql
+# Local agent/editor config
+.claude/
+
+# Generated DB data export
+PMTool_요청이력.xlsx

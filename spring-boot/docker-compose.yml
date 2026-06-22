@@ -1,0 +1,65 @@
+# ================================================================
+# PM Tool — 서비스 기동 (앱 + MariaDB)
+# ================================================================
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: pm-tool-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-changeme_root}
+      MARIADB_DATABASE: ${DB_NAME:-pm_tool}
+      MARIADB_USER: ${DB_USER:-pmtool}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-changeme}
+      TZ: Asia/Seoul
+    command:
+      - --port=33306
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=512M
+      - --max-connections=500
+    ports:
+      - "33306:33306"
+    volumes:
+      - pm_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized", "--port=33306"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  pm-tool:
+    build: .
+    image: pm-tool:latest
+    container_name: pm-tool-app
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PM_DB_HOST: mariadb
+      PM_DB_PORT: "33306"
+      PM_DB_NAME: ${DB_NAME:-pm_tool}
+      PM_DB_USER: ${DB_USER:-pmtool}
+      PM_DB_PASS: ${DB_PASSWORD:-changeme}
+      PM_POOL_SIZE: "30"
+      PM_PORT: "8765"
+      TZ: Asia/Seoul
+      JAVA_OPTS: "-Xms512m -Xmx2g -XX:+UseG1GC -XX:MaxRAMPercentage=75"
+    ports:
+      - "8765:8765"
+    volumes:
+      - pm_uploads:/var/lib/pm-tool/uploads
+      - pm_logs:/var/log/pm-tool
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8765/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  pm_db_data:
+  pm_uploads:
+  pm_logs:

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>C · Terminal Dense</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0D1117; --surface:#161B22; --surface2:#21262D;
+  --border:#30363D; --border2:#484F58;
+  --text:#C9D1D9; --sec:#8B949E; --dim:#6E7681;
+  --ok:#3FB950; --warn:#D29922; --bad:#F85149; --info:#58A6FF;
+  --accent:#58A6FF; --accent-d:#1F6FEB;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#010409; color:var(--text); font:12px/1.3 'JetBrains Mono', monospace; padding:16px; }
+.frame { max-width:1200px; margin:0 auto; border:1px solid var(--border); background:var(--bg); }
+.num { font-variant-numeric:tabular-nums; }
+
+/* HEADER */
+.hdr {
+  height:34px; padding:0 12px; display:flex; align-items:center;
+  border-bottom:1px solid var(--border); background:#010409;
+}
+.hdr .prompt { color:var(--ok); }
+.hdr .brand { margin-left:6px; font-weight:600; }
+.hdr .u { margin-left:14px; color:var(--sec); font-size:11px; }
+.hdr .u b { color:var(--info); font-weight:500; }
+.hdr .r { margin-left:auto; display:flex; gap:6px; align-items:center; }
+.hdr .v { color:var(--dim); font-size:11px; }
+.btn {
+  background:var(--surface); color:var(--text); border:1px solid var(--border);
+  padding:3px 8px; font-size:11px; cursor:pointer; font-family:inherit;
+}
+.btn:hover { background:var(--surface2); border-color:var(--border2); }
+.btn.p { background:#1F6FEB20; color:var(--info); border-color:var(--accent); }
+
+/* STATS - ascii table */
+.stats {
+  padding:8px 12px; border-bottom:1px solid var(--border); background:#010409;
+  font-size:11px; color:var(--sec); display:flex; gap:20px;
+}
+.s b { color:var(--text); font-weight:600; }
+.s.ok b { color:var(--ok); }
+.s.warn b { color:var(--warn); }
+.s.bad b { color:var(--bad); }
+
+/* TOOLBAR */
+.toolbar {
+  padding:6px 12px; border-bottom:1px solid var(--border); background:var(--surface);
+  display:flex; gap:6px; align-items:center;
+}
+.toolbar input {
+  background:#010409; border:1px solid var(--border); color:var(--text);
+  padding:3px 8px; font-size:11px; width:200px; font-family:inherit;
+}
+.toolbar input:focus { outline:none; border-color:var(--accent); }
+.chk { color:var(--sec); font-size:11px; display:flex; align-items:center; gap:3px; }
+
+/* BODY */
+.body { display:grid; grid-template-columns:56% 44%; }
+.left { border-right:1px solid var(--border); }
+
+.th {
+  display:grid; grid-template-columns:40px 1fr 70px 70px 110px 40px;
+  padding:4px 8px; background:#010409; border-bottom:1px solid var(--border);
+  font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px;
+}
+.th > div { padding:0 4px; }
+.th > div:not(:nth-child(2)) { text-align:center; }
+
+.row {
+  display:grid; grid-template-columns:40px 1fr 70px 70px 110px 40px;
+  padding:0 8px; height:20px; align-items:center; border-bottom:1px solid var(--border);
+  font-size:11px;
+}
+.row:hover { background:var(--surface); }
+.row.sel { background:#1F6FEB20; border-left:2px solid var(--accent); padding-left:6px; }
+.row > div { padding:0 4px; }
+.id { color:var(--dim); text-align:center; }
+.name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.name .tog { color:var(--dim); }
+.name .ms { color:var(--warn); }
+.name .br { color:var(--info); }
+
+.pct { color:var(--sec); text-align:right; }
+.pct.done { color:var(--ok); }
+.pct.late { color:var(--bad); }
+.pct.wip { color:var(--info); }
+
+.block { color:var(--sec); letter-spacing:-1px; }
+.block .f { color:var(--info); }
+.block.done .f { color:var(--ok); }
+.block.late .f { color:var(--bad); }
+
+.badge {
+  display:inline-block; padding:0 4px; font-size:10px;
+  border:1px solid;
+}
+.badge.done { color:var(--ok); border-color:var(--ok); }
+.badge.wip { color:var(--info); border-color:var(--info); }
+.badge.todo { color:var(--dim); border-color:var(--dim); }
+.badge.late { color:var(--bad); border-color:var(--bad); }
+
+.asg { font-size:10px; color:var(--sec); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.act { color:var(--dim); text-align:center; cursor:pointer; }
+
+.div-row {
+  padding:3px 12px; background:#010409; border-bottom:1px solid var(--border);
+  color:var(--warn); font-size:10px; font-weight:600;
+}
+
+/* GANTT */
+.gh {
+  padding:4px 12px; background:#010409; border-bottom:1px solid var(--border);
+  font-size:10px; color:var(--dim); display:flex; justify-content:space-between;
+}
+.gbody { position:relative; height:220px; background:var(--bg); }
+.today-line { position:absolute; top:0; bottom:0; width:1px; background:var(--accent); opacity:.5; }
+.gr { position:absolute; left:0; right:0; height:20px; border-bottom:1px solid var(--border); }
+.gbar {
+  position:absolute; top:4px; height:12px; background:var(--accent);
+  border:1px solid var(--accent); display:flex; align-items:center; padding-left:4px;
+  font-size:9px; color:#fff; overflow:hidden;
+}
+.gbar.done { background:var(--ok); border-color:var(--ok); }
+.gbar.late { background:var(--bad); border-color:var(--bad); }
+.gbar.parent { background:var(--dim); border-color:var(--dim); height:4px; top:8px; }
+.gbar.ms {
+  top:6px; width:8px; height:8px; background:var(--warn); border-color:var(--warn); transform:rotate(45deg); padding:0;
+}
+.legend { position:absolute; bottom:6px; right:12px; display:flex; gap:10px; font-size:10px; color:var(--dim); }
+.legend i { display:inline-block; width:8px; height:8px; margin-right:3px; vertical-align:-1px; border:1px solid; }
+
+.note { text-align:center; padding:16px; color:var(--dim); font-size:11px; }
+.note b { color:var(--ok); }
+</style></head>
+<body>
+<div class="frame">
+  <div class="hdr">
+    <span class="prompt">$</span>
+    <span class="brand">pmtool</span>
+    <span class="u">user=<b>admin</b> org=경영지원</span>
+    <div class="r">
+      <span class="v">v0.9.3_21</span>
+      <button class="btn">[!]</button>
+      <button class="btn">[R]</button>
+      <button class="btn">[X]</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="s">TOTAL=<b>74</b></div>
+    <div class="s ok">DONE=<b>6</b></div>
+    <div class="s">WIP=<b>8</b></div>
+    <div class="s bad">LATE=<b>10</b></div>
+    <div class="s">PROG=<b>22%</b></div>
+    <div class="s">TEAM=<b>19</b></div>
+    <div style="margin-left:auto;color:var(--dim);font-size:11px">tasks/ · refresh=10s</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn p">[+] new</button>
+    <button class="btn">[edit]</button>
+    <button class="btn">[del]</button>
+    <input placeholder="grep -i '...'" />
+    <span class="chk"><input type="checkbox"> hide-done</span>
+    <span class="chk"><input type="checkbox" checked> wip-only</span>
+    <button class="btn" style="margin-left:auto">[gantt]</button>
+  </div>
+
+  <div class="body">
+    <div class="left">
+      <div class="th">
+        <div>ID</div><div>NAME</div><div>BAR</div><div>STATE</div><div>OWNER</div><div>▸</div>
+      </div>
+      <div class="div-row">━━━ 2026 Q2 · PLANNING ━━━</div>
+      <div class="row sel">
+        <div class="id num">233</div>
+        <div class="name"><span class="tog">[−]</span> <span class="br">[신한울원전]</span> POM 시스템</div>
+        <div class="block wip"><span class="f">████████</span>░░░░░ <span class="num">62%</span></div>
+        <div><span class="badge wip">WIP</span></div>
+        <div class="asg">박상묵+2</div>
+        <div class="act">…</div>
+      </div>
+      <div class="row">
+        <div class="id num">1347</div>
+        <div class="name" style="padding-left:16px"><span class="tog">[−]</span> 로그인 API</div>
+        <div class="block done"><span class="f">█████████████</span> <span class="num">100%</span></div>
+        <div><span class="badge done">DONE</span></div>
+        <div class="asg">최준호</div>
+        <div class="act">…</div>
+      </div>
+      <div class="row">
+        <div class="id num">1348</div>
+        <div class="name" style="padding-left:32px"> └ 세션 관리</div>
+        <div class="block wip"><span class="f">██████████</span>░░░ <span class="num">75%</span></div>
+        <div><span class="badge wip">WIP</span></div>
+        <div class="asg">최준호</div>
+        <div class="act">…</div>
+      </div>
+      <div class="row">
+        <div class="id num">1349</div>
+        <div class="name" style="padding-left:32px"> └ 토큰 갱신</div>
+        <div class="block"><span class="f">████</span>░░░░░░░░░ <span class="num">30%</span></div>
+        <div><span class="badge todo">TODO</span></div>
+        <div class="asg">김태현</div>
+        <div class="act">…</div>
+      </div>
+      <div class="row">
+        <div class="id num">1350</div>
+        <div class="name" style="padding-left:16px"><span class="ms">◆</span> 0.9.3 RELEASE</div>
+        <div style="color:var(--dim);text-align:center">—</div>
+        <div><span class="badge todo">M/S</span></div>
+        <div class="asg" style="color:var(--dim)">—</div>
+        <div class="act">…</div>
+      </div>
+      <div class="row">
+        <div class="id num">1351</div>
+        <div class="name" style="padding-left:16px">결제 PG 교체</div>
+        <div class="block late"><span class="f">██</span>░░░░░░░░░░░ <span class="num">15%</span></div>
+        <div><span class="badge late">LATE</span></div>
+        <div class="asg">박진호+3</div>
+        <div class="act">…</div>
+      </div>
+      <div class="div-row">━━━ 2026 Q2 · DEVELOPMENT ━━━</div>
+      <div class="row">
+        <div class="id num">1352</div>
+        <div class="name">검색엔진 고도화</div>
+        <div class="block wip"><span class="f">██████</span>░░░░░░░ <span class="num">45%</span></div>
+        <div><span class="badge wip">WIP</span></div>
+        <div class="asg">조영식+1</div>
+        <div class="act">…</div>
+      </div>
+      <div class="row">
+        <div class="id num">1353</div>
+        <div class="name" style="padding-left:16px"> └ 형태소 분석</div>
+        <div class="block wip"><span class="f">███████████</span>░░ <span class="num">80%</span></div>
+        <div><span class="badge wip">WIP</span></div>
+        <div class="asg">조영식</div>
+        <div class="act">…</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="gh">
+        <span>04-22</span><span>04-29</span><span>05-06</span><span>05-13</span><span>05-20</span><span>05-27</span><span>06-03</span>
+      </div>
+      <div class="gbody">
+        <div class="today-line" style="left:30px"></div>
+        <div class="gr" style="top:0;background:#010409"></div>
+        <div class="gr" style="top:20px"><div class="gbar" style="left:30px;width:220px">62%</div></div>
+        <div class="gr" style="top:40px"><div class="gbar done" style="left:40px;width:70px">100%</div></div>
+        <div class="gr" style="top:60px"><div class="gbar" style="left:50px;width:55px">75%</div></div>
+        <div class="gr" style="top:80px"><div class="gbar" style="left:110px;width:45px">30%</div></div>
+        <div class="gr" style="top:100px"><div class="gbar ms" style="left:170px"></div></div>
+        <div class="gr" style="top:120px"><div class="gbar late" style="left:10px;width:60px">15%</div></div>
+        <div class="gr" style="top:140px;background:#010409"></div>
+        <div class="gr" style="top:160px"><div class="gbar" style="left:120px;width:160px">45%</div></div>
+        <div class="gr" style="top:180px"><div class="gbar" style="left:130px;width:70px">80%</div></div>
+        <div class="legend">
+          <span><i style="background:var(--accent);border-color:var(--accent)"></i>WIP</span>
+          <span><i style="background:var(--ok);border-color:var(--ok)"></i>DONE</span>
+          <span><i style="background:var(--bad);border-color:var(--bad)"></i>LATE</span>
+          <span><i style="background:var(--warn);border-color:var(--warn);transform:rotate(45deg);width:6px;height:6px"></i>M/S</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note">Direction <b>C · Terminal Dense</b> — GitHub Dark 톤 · 전 모노스페이스 · 블록 문자(█░) 진행률 · 행 높이 20px</div>
+</body></html>

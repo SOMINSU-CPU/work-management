@@ -1,0 +1,40 @@
+[Unit]
+Description=PM Tool Spring Boot Service
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pmtool
+Group=pmtool
+WorkingDirectory=/opt/pm-tool
+
+# 실제 서비스 환경변수 — /etc/pm-tool/env 파일에 관리
+EnvironmentFile=/etc/pm-tool/env
+
+ExecStart=/usr/bin/java \
+  -XX:+UseG1GC \
+  -XX:MaxRAMPercentage=75 \
+  -Dfile.encoding=UTF-8 \
+  -Duser.timezone=Asia/Seoul \
+  -Dspring.profiles.active=prod \
+  -jar /opt/pm-tool/pm-tool.jar
+
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+LimitNPROC=4096
+
+StandardOutput=append:/var/log/pm-tool/stdout.log
+StandardError=append:/var/log/pm-tool/stderr.log
+
+# 보안 하드닝
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/pm-tool /var/log/pm-tool
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>A · Sharp Mono</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0A0A0B; --surface:#141417; --surface2:#1C1C20;
+  --border:#27272A; --border2:#3F3F46;
+  --text:#FAFAFA; --sec:#A1A1AA; --dim:#52525B;
+  --accent:#7C3AED; --accent-d:#5B21B6; --accent-s:#A78BFA;
+  --ok:#10B981; --warn:#F59E0B; --bad:#EF4444;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font:13px/1.4 Inter, sans-serif; padding:20px; }
+.num { font-family:'JetBrains Mono', monospace; font-variant-numeric:tabular-nums; }
+.frame { max-width:1200px; margin:0 auto; border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+
+/* HEADER */
+.hdr {
+  height:44px; display:flex; align-items:center; padding:0 14px;
+  border-bottom:1px solid var(--border); background:var(--bg);
+}
+.hdr .brand { font-weight:700; letter-spacing:-.3px; font-size:14px; }
+.hdr .brand b { color:var(--accent-s); }
+.hdr .u { margin-left:14px; font-size:11px; color:var(--sec); display:flex; gap:10px; }
+.hdr .u .dept { color:var(--dim); }
+.hdr .r { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.hdr .v { font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--dim); }
+.btn {
+  height:26px; padding:0 10px; background:transparent; color:var(--text);
+  border:1px solid var(--border); border-radius:3px; font-size:11px; cursor:pointer;
+  font-family:inherit; display:inline-flex; align-items:center; gap:4px;
+}
+.btn:hover { background:rgba(124,58,237,0.1); border-color:var(--accent); }
+.btn.p { background:var(--accent); border-color:var(--accent); color:white; }
+.btn.p:hover { background:var(--accent-d); }
+
+/* STATS */
+.stats { display:grid; grid-template-columns:repeat(6,1fr); border-bottom:1px solid var(--border); }
+.s { padding:12px 16px; border-right:1px solid var(--border); }
+.s:last-child { border-right:0; }
+.s .k { font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.6px; font-weight:600; }
+.s .v { font-family:'JetBrains Mono', monospace; font-size:22px; font-weight:600; margin-top:4px; }
+.s .sub { font-size:10px; color:var(--sec); margin-top:2px; }
+.s.ok .v { color:var(--ok); }
+.s.warn .v { color:var(--warn); }
+.s.bad .v { color:var(--bad); }
+
+/* TOOLBAR */
+.toolbar { height:40px; padding:0 12px; display:flex; align-items:center; gap:6px; border-bottom:1px solid var(--border); background:var(--surface); }
+.toolbar input {
+  background:var(--bg); color:var(--text); border:1px solid var(--border);
+  height:26px; padding:0 10px; border-radius:3px; font-size:11px; width:180px;
+  font-family:inherit;
+}
+.toolbar input:focus { outline:none; border-color:var(--accent); }
+.toolbar .chk { font-size:11px; color:var(--sec); display:flex; align-items:center; gap:4px; }
+
+/* GRID */
+.body { display:grid; grid-template-columns:56% 44%; }
+.left, .right { background:var(--bg); }
+.left { border-right:1px solid var(--border); }
+
+/* TABLE HEADER */
+.th { display:grid; grid-template-columns:32px 1fr 60px 60px 80px 50px;
+  padding:8px 12px; border-bottom:1px solid var(--border); background:var(--surface);
+  font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.6px; font-weight:600;
+}
+.th > div { text-align:center; }
+.th > div:nth-child(2) { text-align:left; }
+
+/* ROW */
+.row { display:grid; grid-template-columns:32px 1fr 60px 60px 80px 50px;
+  padding:0 12px; height:28px; align-items:center; border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.row:hover { background:var(--surface); }
+.row.sel { background:var(--surface2); }
+.row .id { font-family:'JetBrains Mono', monospace; color:var(--dim); font-size:10px; text-align:center; }
+.row .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row .name .tog { color:var(--dim); margin-right:4px; }
+.row .name .ms { color:var(--warn); margin-right:4px; }
+.pill {
+  display:inline-block; padding:1px 6px; font-size:10px; font-weight:500; border-radius:2px;
+  font-family:'JetBrains Mono', monospace;
+}
+.pill.done { background:rgba(16,185,129,.15); color:var(--ok); }
+.pill.wip { background:rgba(124,58,237,.15); color:var(--accent-s); }
+.pill.todo { background:rgba(161,161,170,.1); color:var(--sec); }
+.pill.late { background:rgba(239,68,68,.15); color:var(--bad); }
+.bar {
+  height:4px; background:var(--border); border-radius:1px; position:relative; width:100%;
+}
+.bar > span { position:absolute; left:0; top:0; bottom:0; background:var(--accent); border-radius:1px; }
+.bar.late > span { background:var(--bad); }
+.bar.done > span { background:var(--ok); }
+.act { text-align:center; color:var(--dim); font-size:11px; cursor:pointer; }
+
+/* DIVIDER ROW */
+.div-row { padding:4px 12px; border-bottom:1px solid var(--border); background:var(--bg); color:var(--sec);
+  font-size:10px; text-transform:uppercase; letter-spacing:1.2px; font-weight:600;
+  display:flex; align-items:center; gap:10px;
+}
+.div-row .line { flex:1; height:1px; background:var(--border); }
+
+/* GANTT */
+.gh { height:28px; padding:0 12px; border-bottom:1px solid var(--border); background:var(--surface);
+  display:flex; align-items:center; font-size:10px; color:var(--dim); gap:30px;
+  font-family:'JetBrains Mono', monospace;
+}
+.gbody { position:relative; height:280px; background:var(--bg); }
+.grid-col { position:absolute; top:0; bottom:0; border-right:1px dashed rgba(255,255,255,.05); }
+.today-line { position:absolute; top:0; bottom:0; width:1px; background:var(--accent); opacity:.6; }
+.gr { position:absolute; left:0; right:0; height:28px; border-bottom:1px solid var(--border); }
+.gbar {
+  position:absolute; top:9px; height:10px; border-radius:2px;
+  background:var(--accent);
+}
+.gbar.done { background:var(--ok); }
+.gbar.late { background:var(--bad); }
+.gbar.parent { background:var(--border2); }
+.gbar .gp { position:absolute; right:-26px; top:-3px; font-size:9px; color:var(--sec); font-family:'JetBrains Mono', monospace; }
+.gbar.ms {
+  top:8px; width:10px; height:10px; background:var(--warn); border-radius:0; transform:rotate(45deg);
+}
+.legend { position:absolute; bottom:10px; right:10px; display:flex; gap:14px; font-size:10px; color:var(--dim); font-family:'JetBrains Mono', monospace; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:1px; margin-right:4px; vertical-align:-2px; }
+
+.note { text-align:center; padding:20px; color:var(--dim); font-size:11px; }
+.note b { color:var(--accent-s); }
+</style></head>
+<body>
+<div class="frame">
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="brand">PM<b>·</b>Tool</div>
+    <div class="u"><span>관리자</span><span class="dept">· 경영지원</span></div>
+    <div class="r">
+      <span class="v num">ver 0.9.3_21</span>
+      <button class="btn">📢</button>
+      <button class="btn">↻</button>
+      <button class="btn">⏻</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="s"><div class="k">Total</div><div class="v num">74</div><div class="sub">프로젝트 6 · 업무 56</div></div>
+    <div class="s ok"><div class="k">Done</div><div class="v num">6</div><div class="sub">8% 완료</div></div>
+    <div class="s"><div class="k">WIP</div><div class="v num">8</div><div class="sub">진행 중</div></div>
+    <div class="s bad"><div class="k">Late</div><div class="v num">10</div><div class="sub">지연</div></div>
+    <div class="s"><div class="k">Progress</div><div class="v num">22<span style="font-size:12px;color:var(--dim)">%</span></div><div class="sub">평균</div></div>
+    <div class="s"><div class="k">Team</div><div class="v num">19</div><div class="sub">작업자</div></div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <button class="btn p">+ 새 작업</button>
+    <button class="btn">수정</button>
+    <button class="btn">삭제</button>
+    <input placeholder="검색..." />
+    <span class="chk"><input type="checkbox"> 완료 숨기기</span>
+    <span class="chk"><input type="checkbox" checked> 진행중만</span>
+    <button class="btn" style="margin-left:auto">◰ 간트</button>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+    <div class="left">
+      <div class="th">
+        <div>#</div>
+        <div>작업명</div>
+        <div>진행률</div>
+        <div>상태</div>
+        <div>담당자</div>
+        <div>액션</div>
+      </div>
+      <div class="div-row"><span class="line"></span><span>2026 Q2 · 기획</span><span class="line"></span></div>
+      <div class="row sel">
+        <div class="id num">233</div>
+        <div class="name"><span class="tog">▾</span>[신한울원전] POM 시스템</div>
+        <div><div class="bar"><span style="width:62%"></span></div></div>
+        <div><span class="pill wip">WIP</span></div>
+        <div style="font-size:11px;color:var(--sec)">박상묵 외 2</div>
+        <div class="act">⋯</div>
+      </div>
+      <div class="row">
+        <div class="id num">1347</div>
+        <div class="name" style="padding-left:18px"><span class="tog">▾</span>로그인 API</div>
+        <div><div class="bar done"><span style="width:100%"></span></div></div>
+        <div><span class="pill done">DONE</span></div>
+        <div style="font-size:11px;color:var(--sec)">최준호</div>
+        <div class="act">⋯</div>
+      </div>
+      <div class="row">
+        <div class="id num">1348</div>
+        <div class="name" style="padding-left:36px">· 세션 관리 구현</div>
+        <div><div class="bar"><span style="width:75%"></span></div></div>
+        <div><span class="pill wip">WIP</span></div>
+        <div style="font-size:11px;color:var(--sec)">최준호</div>
+        <div class="act">⋯</div>
+      </div>
+      <div class="row">
+        <div class="id num">1349</div>
+        <div class="name" style="padding-left:36px">· 토큰 갱신 로직</div>
+        <div><div class="bar"><span style="width:30%"></span></div></div>
+        <div><span class="pill todo">TODO</span></div>
+        <div style="font-size:11px;color:var(--sec)">김태현</div>
+        <div class="act">⋯</div>
+      </div>
+      <div class="row">
+        <div class="id num">1350</div>
+        <div class="name" style="padding-left:18px"><span class="ms">◆</span>0.9.3 배포 마일스톤</div>
+        <div style="color:var(--dim);text-align:center">—</div>
+        <div><span class="pill todo">M/S</span></div>
+        <div style="font-size:11px;color:var(--dim)">—</div>
+        <div class="act">⋯</div>
+      </div>
+      <div class="row">
+        <div class="id num">1351</div>
+        <div class="name" style="padding-left:18px">결제 시스템 PG 교체</div>
+        <div><div class="bar late"><span style="width:15%"></span></div></div>
+        <div><span class="pill late">LATE</span></div>
+        <div style="font-size:11px;color:var(--sec)">박진호 외 3</div>
+        <div class="act">⋯</div>
+      </div>
+      <div class="div-row"><span class="line"></span><span>2026 Q2 · 개발</span><span class="line"></span></div>
+      <div class="row">
+        <div class="id num">1352</div>
+        <div class="name">검색 엔진 고도화</div>
+        <div><div class="bar"><span style="width:45%"></span></div></div>
+        <div><span class="pill wip">WIP</span></div>
+        <div style="font-size:11px;color:var(--sec)">조영식 외 1</div>
+        <div class="act">⋯</div>
+      </div>
+      <div class="row">
+        <div class="id num">1353</div>
+        <div class="name" style="padding-left:18px">· 한글 형태소 분석</div>
+        <div><div class="bar"><span style="width:80%"></span></div></div>
+        <div><span class="pill wip">WIP</span></div>
+        <div style="font-size:11px;color:var(--sec)">조영식</div>
+        <div class="act">⋯</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="gh">
+        <span>04-22</span><span>04-29</span><span>05-06</span><span>05-13</span><span>05-20</span><span>05-27</span><span>06-03</span>
+      </div>
+      <div class="gbody">
+        <!-- grid cols -->
+        <div class="grid-col" style="left:80px"></div>
+        <div class="grid-col" style="left:170px"></div>
+        <div class="grid-col" style="left:260px"></div>
+        <div class="grid-col" style="left:350px"></div>
+        <div class="grid-col" style="left:440px"></div>
+        <div class="today-line" style="left:50px"></div>
+
+        <!-- divider spacer -->
+        <div class="gr" style="top:0;background:var(--bg)"></div>
+
+        <div class="gr" style="top:28px"><div class="gbar" style="left:30px;width:250px"><span class="gp num">62%</span></div></div>
+        <div class="gr" style="top:56px"><div class="gbar done" style="left:40px;width:80px"><span class="gp num">100%</span></div></div>
+        <div class="gr" style="top:84px"><div class="gbar" style="left:50px;width:60px"><span class="gp num">75%</span></div></div>
+        <div class="gr" style="top:112px"><div class="gbar" style="left:115px;width:50px"><span class="gp num">30%</span></div></div>
+        <div class="gr" style="top:140px"><div class="gbar ms" style="left:180px"></div></div>
+        <div class="gr" style="top:168px"><div class="gbar late" style="left:10px;width:70px"><span class="gp num">15%</span></div></div>
+        <div class="gr" style="top:196px;background:var(--bg)"></div>
+        <div class="gr" style="top:224px"><div class="gbar" style="left:130px;width:180px"><span class="gp num">45%</span></div></div>
+        <div class="gr" style="top:252px"><div class="gbar" style="left:140px;width:70px"><span class="gp num">80%</span></div></div>
+
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>진행</span>
+          <span><i style="background:var(--ok)"></i>완료</span>
+          <span><i style="background:var(--bad)"></i>지연</span>
+          <span><i style="background:var(--warn);transform:rotate(45deg);width:8px;height:8px"></i>마일스톤</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note">Direction <b>A · Sharp Mono</b> — 검정 + Violet 액센트 · 1px 하드 보더 · 라운드 3px · 모노스페이스 숫자</div>
+</body></html>

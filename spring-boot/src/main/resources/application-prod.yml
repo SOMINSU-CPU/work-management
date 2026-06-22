@@ -1,0 +1,55 @@
+# ================================================================
+# PROD — 실제 서비스 배포용
+#
+# 모든 설정은 환경변수 로 주입:
+#   PM_DB_HOST, PM_DB_PORT, PM_DB_NAME, PM_DB_USER, PM_DB_PASS
+#   PM_UPLOAD_DIR (예: /var/lib/pm-tool/uploads)
+#   PM_MAX_UPLOAD_MB
+#   PM_POOL_SIZE  (기본 30)
+#   PM_PORT       (기본 8765)
+# ================================================================
+spring:
+  datasource:
+    url: jdbc:mariadb://${PM_DB_HOST}:${PM_DB_PORT:33306}/${PM_DB_NAME}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Seoul&useSSL=true&requireSSL=false&autoReconnect=true
+    username: ${PM_DB_USER}
+    password: ${PM_DB_PASS}
+    driver-class-name: org.mariadb.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${PM_POOL_SIZE:30}
+      minimum-idle: 5
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 20000
+      leak-detection-threshold: 60000
+      pool-name: pm-hikari-prod
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        query:
+          in_clause_parameter_padding: true
+
+server:
+  tomcat:
+    threads:
+      max: 400
+      min-spare: 50
+    max-connections: 20000
+    accept-count: 500
+
+logging:
+  level:
+    root: info
+    com.pmtool: info
+  file:
+    name: ${PM_LOG_DIR:/var/log/pm-tool}/pm-tool.log
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 30
+      total-size-cap: 5GB
